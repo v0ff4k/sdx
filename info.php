@@ -3,17 +3,15 @@
 // Sypex Dumper 2
 
 header("Content-Type: text/html; charset=utf-8");
-
 error_reporting(0);
 set_error_handler("sxd_error");
-
 if (!empty($_POST['ajax']['job']) && preg_match("/^[\w-]+$/", $_POST['ajax']['job'])) {
     $d = date("'Y.m.d H:i:s'");
     if (!empty($_COOKIE['sxd'])) {
         include('ses.php');
         if (!empty($SES[$_COOKIE['sxd']])) {
             $CFG = &$SES[$_COOKIE['sxd']]['cfg'];
-            include(load_lang((string)$SES[$_COOKIE['sxd']]['lng']));
+            include(load_lang($SES[$_COOKIE['sxd']]['lng']));
         }
     }
     if (empty($LNG)) {
@@ -144,11 +142,11 @@ if (!empty($_POST['ajax']['job']) && preg_match("/^[\w-]+$/", $_POST['ajax']['jo
         case 'stop':
             $fs = fopen($JOB['file_stp'], 'w');
             fwrite($fs, 1);
-            echo "sxd.log.add({$d},[".esc($LNG['stop_job'])."]);";
+            echo "sxd.log.add({$d},[".esc($LNG['stop_job'])."]);sxd.hideLoading();";
             break;
         case 'pause':
             fopen($JOB['file_stp'], 'w');
-            echo "sxd.log.add({$d},[".esc($LNG['stop_job'])."]);";
+            echo "sxd.log.add({$d},[".esc($LNG['stop_job'])."]);sxd.hideLoading();";
             break;
     }
 } else {
@@ -157,7 +155,7 @@ if (!empty($_POST['ajax']['job']) && preg_match("/^[\w-]+$/", $_POST['ajax']['jo
 
 function load_lang($lng_name = 'auto')
 {
-    if ($lng_name === 'auto') {
+    if ($lng_name == 'auto') {
         include('lang/list.php');
         $lng = 'en';
         if (preg_match_all('/[a-z]{2}(-[a-z]{2})?/', $_SERVER['HTTP_ACCEPT_LANGUAGE'], $m)) {

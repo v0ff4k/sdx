@@ -12,7 +12,7 @@ register_shutdown_function('sxd_shutdown');
 $SXD = new Sypex_Dumper();
 chdir(dirname(__FILE__));
 $SXD->init(!empty($argc) && $argc > 1 ? $argv : false);
- 
+
 class Sypex_Dumper {
 	// PHP 8.2 deprecates dynamic properties. Declaring every property also
 	// prevents "Undefined property ...::$try" warnings when the error handler
@@ -43,12 +43,11 @@ class Sypex_Dumper {
 		define('C_ERROR', 3);
 		define('C_WARNING', 4);
 		define('SXD_DEBUG', false);
-		define('TIMER', array_sum(explode(' ', microtime()))); 
-		define('V_SXD', 20010);
+		define('TIMER', array_sum(explode(' ', microtime())));
+		define('V_SXD', 20011);
 		define('V_PHP', sxd_ver2int(phpversion()));
 		$this->name = 'S-Dumper 2.0.11v6 (mysqli, PHP 7.1/8.2 compatible)';
 	}
-
 	function loadLang($lng_name = 'auto'){
 		if($lng_name == 'auto'){
 			include('lang/list.php');
@@ -119,7 +118,7 @@ class Sypex_Dumper {
 		elseif(!empty($this->CFG['auth'])){ // Авторизация
 			$auth = false;
 			$sfile = 'ses.php';
-			
+
 			if(!empty($_COOKIE['sxd']) && preg_match('/^[\da-f]{32}$/', $_COOKIE['sxd'])){
 				include($sfile);
 				if(isset($SES[$_COOKIE['sxd']])) {
@@ -217,9 +216,9 @@ class Sypex_Dumper {
 			define('V_MYSQL', sxd_ver2int(mysqli_get_server_info($this->mysqli)));
 		}
 		else {
-			define('V_MYSQL', 0); 
+			define('V_MYSQL', 0);
 			$this->error = "sxd.actions.tab_connects();alert(" . sxd_esc(mysqli_connect_error()) . ");";
-		}	
+		}
 		$this->try = false;
 		return V_MYSQL ? true: false;
 	}
@@ -231,7 +230,7 @@ class Sypex_Dumper {
 				array('backup', $this->LNG['tbar_backup'], 1, 3),
 				array('restore', $this->LNG['tbar_restore'], 2, 3),
 				array('|'),
-				array('files', $this->LNG['tbar_files'], 3, 1), 
+				array('files', $this->LNG['tbar_files'], 3, 1),
 				array('services', $this->LNG['tbar_services'], 5, 1),
 				array('|'),
 				array('createdb', $this->LNG['tbar_createdb'], 7, 0),
@@ -257,12 +256,12 @@ class Sypex_Dumper {
 		end($zip);
 		$zip[key($zip)] .=  " ({$this->LNG['zip_max']})";
 		$this->VAR['combos'] =
-			$this->addCombo('backup_db', $this->db, 11, 'db', array()/*$this->getDBList()*/) . 
+			$this->addCombo('backup_db', $this->db, 11, 'db', array()/*$this->getDBList()*/) .
 			$this->addCombo('backup_charset', 0, 9, 'charset', $this->getCharsetList()) .
 			$this->addCombo('backup_zip', 7, 10, 'zip', $zip) .
-			$this->addCombo('restore_db', $this->db, 11, 'db') . 
-			$this->addCombo('restore_charset', 0, 9, 'charset') . 
-			$this->addCombo('restore_file', 0, 12, 'files', $this->getFileList()) . 
+			$this->addCombo('restore_db', $this->db, 11, 'db') .
+			$this->addCombo('restore_charset', 0, 9, 'charset') .
+			$this->addCombo('restore_file', 0, 12, 'files', $this->getFileList()) .
 			$this->addCombo('restore_type', 0, 13, 'types', array("CREATE + INSERT ({$this->LNG['default']})", 'TRUNCATE + INSERT', 'REPLACE', 'INSERT IGNORE')) .
 			$this->addCombo('services_db', $this->db, 11, 'db') .
 			$this->addCombo('services_check', 0, 5, 'check', array("- {$this->LNG['default']} -", 'QUICK', 'FAST', 'CHANGED', 'MEDIUM', 'EXTENDED')) .
@@ -274,7 +273,7 @@ class Sypex_Dumper {
 		$this->VAR['combos']   .= $this->getSavedJobs() . "sxd.confirms = {$this->CFG['confirm']};sxd.actions.dblist();";
 		$this->LNG['del_date']  = sprintf($this->LNG['del_date'], '<input type="text" id="del_time" class=txt style="width:24px;" maxlength="3">');
 		$this->LNG['del_count'] = sprintf($this->LNG['del_count'], '<input id="del_count" type="text" class=txt style="width:18px;" maxlength="2">');
-		
+
 		echo sxd_tpl_page();
 	}
 
@@ -290,32 +289,32 @@ class Sypex_Dumper {
 			$req = $this->loadJob($req);
 		}
 		switch($req['act']){
-			case 'load_db': 
+			case 'load_db':
 				$res = $this->getObjects(str_replace('_db', '', $req['name']), $req['value']);
 				break;
-			case 'load_files': 
+			case 'load_files':
 				$res = $this->getFileObjects('restore', $req['value']);
 				break;
-			case 'filelist': 
+			case 'filelist':
 				$res = "sxd.clearOpt('files');sxd.addOpt(" . sxd_php2json(array('files' => $this->getFileList())) . ");";
 				break;
 			case 'dblist':
 				$res = "sxd.clearOpt('db');sxd.addOpt(" . sxd_php2json(array('db' => $this->getDBList())) . ");sxd.combos.restore_db.select(0,'-');sxd.combos.services_db.select(0,'-');sxd.combos.backup_db.select(0,'-');";
 				break;
 			case 'load_connect':
-				$CFG = $this->cfg2js($this->CFG); 
+				$CFG = $this->cfg2js($this->CFG);
 				$res = "z('con_host').value = '{$CFG['my_host']}', z('con_port').value = '{$CFG['my_port']}', z('con_user').value = '{$CFG['my_user']}',
 			z('con_pass').value = '', z('con_comp').checked = {$CFG['my_comp']}, z('con_db').value = '{$CFG['my_db']}', z('con_pass').changed = false;" ;
 				break;
-			case 'save_connect': 
+			case 'save_connect':
 				$res = $this->saveConnect($req);
 				break;
-			case 'save_job': 
+			case 'save_job':
 				unset($req['act']);
 				$this->saveJob('sj_' . $req['job'] , $req);
 				$res = $this->getSavedJobs();
 				break;
-			case 'add_db': 
+			case 'add_db':
 				$res = $this->addDb($req);
 				break;
 			case 'load_options':
@@ -323,7 +322,7 @@ class Sypex_Dumper {
 				$res = "z('time_web').value = '{$CFG['time_web']}', z('time_cron').value = '{$CFG['time_cron']}', z('backup_path').value = '{$CFG['backup_path']}',
 			z('backup_url').value = '{$CFG['backup_url']}', z('globstat').checked = {$CFG['globstat']}, z('charsets').value = '{$CFG['charsets']}', z('only_create').value = '{$CFG['only_create']}', z('auth').value = '{$CFG['auth']}', z('conf_import').checked = {$CFG['confirm']} & 1, z('conf_file').checked = {$CFG['confirm']} & 2, z('conf_db').checked = {$CFG['confirm']} & 4;sxd.confirms = {$this->CFG['confirm']};";
 				break;
-			case 'save_options': 
+			case 'save_options':
 				$res = $this->saveOptions($req);
 				break;
 			case 'delete_file':
@@ -336,26 +335,26 @@ class Sypex_Dumper {
 			case 'delete_db':
 				$res = $this->deleteDB($req['name']);
 				break;
-			case 'load_files_ext': 
+			case 'load_files_ext':
 				$res .= $this->getFileListExtended();
 				break;
-			case 'services': 
+			case 'services':
 				$this->runServices($req);
-				break;	
-			case 'backup': 
+				break;
+			case 'backup':
 				$this->addBackupJob($req);
 				break;
-			case 'restore': 
+			case 'restore':
 				$this->addRestoreJob($req);
 				break;
-			case 'resume': 
+			case 'resume':
 				$this->resumeJob($req);
 				break;
-			case 'exit': 
+			case 'exit':
 				setcookie('sxd', '', 0);
 				$res = "top.location.href = " . sxd_esc($this->CFG['exitURL']) . ";";
 				break;
-		}	
+		}
 		echo $res;
 	}
 
@@ -452,12 +451,12 @@ class Sypex_Dumper {
 				if(sxd_check($item['Name'], $object['TA'], $filter['TA'])) $tables[] = "`{$item['Name']}`";
 			}
 			$sql = $serv[$job['type']] . ' TABLE ' . implode(',', $tables);
-			
+
 			if ($job['type'] == 'check' || $job['type'] == 'repair') {
 				$mode = isset($job[$job['type']]) ? $job[$job['type']] : '';
 				$sql .= isset($add[$job['type']][$mode]) ? ' ' . $add[$job['type']][$mode] : '';
 			}
-			
+
 			$r = $this->mysqli->query($sql) or sxd_my_error();
 			if (!$r) return;
 			$res = array();
@@ -476,7 +475,7 @@ class Sypex_Dumper {
 			if(!empty($obj[$type])){
 				foreach($obj[$type] AS $v){
 					if(strpos($v, '*') !== false) {
-						$filter[$type][] = str_replace('*', '.*?', $v); 
+						$filter[$type][] = str_replace('*', '.*?', $v);
 					}
 					else {
 						$object[$type][$v] = true;
@@ -487,12 +486,29 @@ class Sypex_Dumper {
 		}
 	}
 
+	function isObjectSelected($type, $name){
+		if(empty($this->job['todo'])) return false;
+		if($type == 'TA' || $type == 'TC' || $type == 'TD'){
+			$list = isset($this->job['todo']['TA']) ? $this->job['todo']['TA'] : array();
+			foreach($list AS $t){
+				if(isset($t[1]) && $t[1] === $name) return true;
+			}
+			return false;
+		}
+		$list = isset($this->job['todo'][$type]) ? $this->job['todo'][$type] : array();
+		foreach($list AS $t){
+			$n = is_array($t) ? (isset($t[1]) ? $t[1] : null) : $t;
+			if($n === $name) return true;
+		}
+		return false;
+	}
+
 	function closeConnect(){
 		//return;
-		@ignore_user_abort(1); 
+		@ignore_user_abort(1);
 		header("SXD: {$this->name}");
-		header("Connection: close"); 
-		header("Content-Length: 0"); 
+		header("Connection: close");
+		header("Content-Length: 0");
 		while (ob_get_level() > 0) {
             ob_end_flush();
         }
@@ -508,7 +524,7 @@ class Sypex_Dumper {
 		$this->fh_log = fopen($this->job['file_log'], 'ab');
 		$t = fgets($this->fh_rtl);
 		if(!empty($t)){
-			$this->rtl = explode("\t", $t);	
+			$this->rtl = explode("\t", $t);
 		}
 		else {
 			$this->addLog($this->LNG['not_found_rtl']);
@@ -530,7 +546,7 @@ class Sypex_Dumper {
 		// Создаем список объектов и фильтр
 		$filter = $object = array();
    		$this->createFilters($this->job['obj'], $filter, $object);
-		
+
 		$objects = $this->getFileObjects('restore', $this->job['file'], false);
 		$todo = array();
 		$rows = 0;
@@ -540,7 +556,7 @@ class Sypex_Dumper {
 			if($t == 'TA' && (!empty($object['TC']) || !empty($filter['TC']))) {}
 			elseif(empty($object[$t]) && empty($filter[$t])) {continue;}
 			if (empty($list)) continue;
-			
+
 			foreach($list AS $item){
 				switch($t){
 					case 'TA':
@@ -567,7 +583,7 @@ class Sypex_Dumper {
 		$this->job['file_log'] = $this->CFG['backup_path'] . $this->job['job'] . '.log';
 		$this->job['file_stp'] = $this->CFG['backup_path'] . $this->job['job'] . '.stp';
 		if(file_exists($this->job['file_stp'])) unlink($this->job['file_stp']);
-		
+
 		$this->fh_tmp = $this->openFile($this->job['file_tmp'], 'r');
 		// Для чужих дампов определяем разделители строк
 		if(is_null($this->job['obj'])) {
@@ -594,10 +610,15 @@ class Sypex_Dumper {
 			$this->fh_tmp = $this->openFile($this->job['file_tmp'], 'r');
 			fseek($this->fh_tmp, $this->rtl[3]);
 			if(!empty($this->rtl[6])) $this->setNames($this->job['correct'] == 1 && !empty($this->job['charset']) ? $this->job['charset'] : $this->rtl[6]);
-			if($this->rtl[7] < $this->rtl[10]) $ei = true; 
+			if($this->rtl[7] < $this->rtl[10]) $ei = true;
 		}
 		$this->mysqli->select_db($this->job['db']);
-		if(is_null($this->job['obj'])) $this->runRestoreJobForeign($continue);
+
+		if(is_null($this->job['obj'])) {
+			$this->runRestoreJobForeign($continue);
+			return;
+		}
+
 		//mysql_query("SET NAMES 'UTF8'");
 		$types = array('VI' => 'View', 'PR' => 'Procedure', 'FU' => 'Function', 'TR' => 'Trigger', 'EV' => 'Event');
 		$fcache = '';
@@ -635,7 +656,18 @@ class Sypex_Dumper {
 		$fields = '';
 		$time_old = time();
 		$exit_time = $time_old + $this->CFG['time_web'] - 1;
-		while($q = sxd_read_sql($this->fh_tmp, $seek, $ei)){	
+		$skip_object = false;
+
+		while(true){
+			if ($skip_object) {
+				$q = sxd_skip_sql_object($this->fh_tmp, $seek);
+				if ($q === false) break;
+				$this->rtl[3] = ftell($this->fh_tmp) - $seek;
+			} else {
+				$q = sxd_read_sql($this->fh_tmp, $seek, $ei);
+				if ($q === false) break;
+			}
+			$ex = 0;
 			if($time_old < time()) {
 				if(file_exists($this->job['file_stp'])){
 					$type = file_get_contents($this->job['file_stp']);
@@ -644,7 +676,7 @@ class Sypex_Dumper {
 					$this->rtl[1] = time();
 					fwrite($this->fh_rtl, implode("\t", $this->rtl));
 					/*if($type == 1) {
-						
+
 					}*/
 					unset($this->rtl);
 					exit;
@@ -658,7 +690,10 @@ class Sypex_Dumper {
 					unset($this->rtl);
 					exit;
 				}
-				clearstatcache(); 
+				clearstatcache();
+			}
+			if($skip_object && $q[0] != '#'){
+				continue;
 			}
 			switch($q[0]){
 				case '(':
@@ -669,17 +704,19 @@ class Sypex_Dumper {
 					$q = $insert . $q;
 					$ex = 1;
 					$c = 1;
-					break;	
+					break;
 				case 'I':
+					if ($skip_object) { $ex = 0; break; }
 					if (preg_match('/^INSERT( INTO `(.+?)`) VALUES/', $q, $m)) {
 						$insert = $td . $m[1] . $fields . " VALUES \n";
 						$tab = $m[2];
 						$this->rtl[7] = 0;
 						$this->rtl[8] = 0;
-						foreach($this->job['todo']['TA'] AS $t){
+						$todoTa = isset($this->job['todo']['TA']) ? $this->job['todo']['TA'] : array();
+						foreach($todoTa AS $t){
 							if($t[1] == $tab) {
 								$this->rtl[8] = $t[2];
-							}	
+							}
 						}
 						if($this->job['strategy']) {
 							$q = substr_replace($q, $insert, 0, strlen($m[0]));
@@ -691,6 +728,7 @@ class Sypex_Dumper {
 					}
 					break;
 				case 'C':
+					if ($skip_object) { $ex = 0; break; }
 					$ex = 1;
 					if (preg_match('/^CREATE TABLE `/', $q)) {
 						if($this->job['strategy'] != 0 && isset($tab_exists[$this->rtl[5]])) $ex = 0;
@@ -707,6 +745,15 @@ class Sypex_Dumper {
 					break;
 				case '#': // Команды для дампера
 					if (preg_match("/\#\t(TC|TD|VI|PR|FU|TR|EV)`(.+?)`(([^_]+?)_.+?)?$/", $q, $m)) {
+						// Не выбранный в дереве объект пропускаем целиком: его
+						// CREATE/INSERT не должны выполняться при частичном импорте.
+						if (!$this->isObjectSelected($m[1], $m[2])) {
+							$skip_object = true;
+							$insert = '';
+							$ex = 0;
+							break;
+						}
+						$skip_object = false;
 						//if(!empty($tab)) $enable_index[] = $tab;
 //						$this->setNames($this->job['correct'] == 1 && !empty($this->job['charset']) ? $this->job['charset'] : empty($m[3]) ? '' : $m[3]);
 						$this->setNames('binary');
@@ -716,6 +763,14 @@ class Sypex_Dumper {
 							$tab = '';
 							$this->rtl[4] = 'TD';
 							$this->rtl[5] = $m[2];
+							$this->rtl[7] = 0;
+							$this->rtl[8] = 0;
+							$todoTa = isset($this->job['todo']['TA']) ? $this->job['todo']['TA'] : array();
+							foreach($todoTa AS $t){
+								if($t[1] == $m[2]) {
+									$this->rtl[8] = $t[2];
+								}
+							}
 							$ei = 0;
 							if($tc && ($this->job['strategy'] == 0 || isset($tab_exists[$m[2]]))) {
 								$this->mysqli->query("{$tc} `{$m[2]}`") or sxd_my_error();
@@ -736,7 +791,7 @@ class Sypex_Dumper {
 					}
 					$ex = 0;
 					break;
-				default: 
+				default:
 					$insert = '';
 					$ex = 1;
 			}
@@ -754,7 +809,7 @@ class Sypex_Dumper {
 					error_log(date('r') . "\n----------\n{$q}\n", 3, "backup/sql_error.log");
 					sxd_my_error();
 				}
-				
+
 				if($c){
 					$i = $this->mysqli->affected_rows;
 					$this->rtl[3] = ftell($this->fh_tmp) - $seek;
@@ -766,8 +821,9 @@ class Sypex_Dumper {
 					$c = 1;
 				}
 			}
-			
-		}
+
+		}// end while(true)
+
 		// Включаем ключи
 		$this->addLog($this->LNG['restore_keys']);
 		$this->rtl[4] = 'EK';
@@ -775,7 +831,8 @@ class Sypex_Dumper {
 		$this->rtl[6] = '';
 		$this->rtl[7] = 0;
 		$this->rtl[8] = 0;
-		foreach($this->job['todo']['TA'] AS $tab){
+		$todoTa = isset($this->job['todo']['TA']) ? $this->job['todo']['TA'] : array();
+		foreach($todoTa AS $tab){
 			if ($tab[0] == 'TC') continue;
 			$this->mysqli->query("ALTER TABLE `{$tab[1]}` ENABLE KEYS") or sxd_my_error();
 			$this->rtl[1] = time();
@@ -785,7 +842,7 @@ class Sypex_Dumper {
 		}
 		$this->rtl[4] = 'EOJ';
 		$this->rtl[5] = round(array_sum(explode(' ', microtime())) - $this->rtl[11], 4);
-		
+
 		fseek($this->fh_rtl, 0);
 		fwrite($this->fh_rtl, implode("\t", $this->rtl));
 		$this->addLog(sprintf($this->LNG['restore_end'], $this->job['db']));
@@ -795,7 +852,7 @@ class Sypex_Dumper {
 
 	function runRestoreJobForeign($continue = false){
 		$ei = false;
-		
+
 		$fcache = '';
 		$writes = 0;
 		$old_charset = '';
@@ -806,7 +863,7 @@ class Sypex_Dumper {
 		$this->rtl[1] = time();
 		fwrite($this->fh_rtl, implode("\t", $this->rtl));
 		$c = 0;
-		
+
 		$log_sql = false;
 		$fields = '';
 		$insert = '';
@@ -825,7 +882,7 @@ class Sypex_Dumper {
 					$this->rtl[1] = time();
 					fwrite($this->fh_rtl, implode("\t", $this->rtl));
 					/*if($type == 1) {
-						
+
 					}*/
 					unset($this->rtl);
 					exit;
@@ -839,7 +896,7 @@ class Sypex_Dumper {
 					unset($this->rtl);
 					exit;
 				}
-				clearstatcache(); 
+				clearstatcache();
 			}
 			do {
 				$repeat = false;
@@ -852,9 +909,9 @@ class Sypex_Dumper {
 						$q = $insert . $q;
 						$ex = 1;
 						$c = 1;
-						break;	
+						break;
 					case 'I':
-					
+
 						if (preg_match('/^(INSERT( INTO `?(.+?)`?).+?\sVALUES)/s', $q, $m)) {
 							$insert = trim($m[1]) . ' ';
 							$tab = $m[3];
@@ -896,7 +953,7 @@ class Sypex_Dumper {
 						}
 						else $ex = 1;
 					break;
-					default: 
+					default:
 						$insert = '';
 						$ex = 1;
 						$ei = 0;
@@ -916,7 +973,7 @@ class Sypex_Dumper {
 					error_log("-----------------\n{$q}\n", 3, "error.log");
 					sxd_my_error();
 				}
-				
+
 				if($c){
 					$i = $this->mysqli->affected_rows;
 					$this->rtl[3] = ftell($this->fh_tmp) - $seek;
@@ -928,14 +985,14 @@ class Sypex_Dumper {
 					$c = 1;
 				}
 			}
-			
+
 		}
-		
+
 		$this->rtl[4] = 'EOJ';
 		$this->rtl[5] = round(array_sum(explode(' ', microtime())) - $this->rtl[11], 4);
 		$this->rtl[7] = 0;
 		$this->rtl[8] = 0;
-		
+
 		fseek($this->fh_rtl, 0);
 		fwrite($this->fh_rtl, implode("\t", $this->rtl));
 		$this->addLog(sprintf($this->LNG['restore_end'], $this->job['db']));
@@ -971,7 +1028,7 @@ class Sypex_Dumper {
 			if (!$r) continue;
 			$todo[$t] = array();
 			$header[$t] = array();
-			
+
 			while($item = $r->fetch_assoc()){
 				$n = $item[$query[1]];
 				switch($t){
@@ -1005,7 +1062,7 @@ class Sypex_Dumper {
 						}
 				}
 			}
-			
+
 		}
 		if (V_MYSQL > 50014 && (!empty($object['VI']) || !empty($filter['VI']))) {
 			// Бэкап обзоров, нужно отсортировать зависимые
@@ -1014,16 +1071,16 @@ class Sypex_Dumper {
 			$re = "/`{$this->job['db']}`.`(.+?)`/";
 			while($item = $r->fetch_assoc()){
 				preg_match_all($re, preg_replace("/^select.+? from/i", '', $item['view_definition']), $m);
-				$used = $m[1];	
+				$used = $m[1];
 				$views_collation[$item['table_name']] = !empty($item['collation_connection']) ? $item['collation_connection'] : '';
 				$views[$item['table_name']] = $used;
 			}
-			
+
 			while (count($views) > 0) {
 				foreach($views AS $n => $view) {
 					$can_dumped = true;
 					foreach($view AS $k) {
-						if (isset($views[$k]) && !isset($dumped[$k])) $can_dumped = false;	
+						if (isset($views[$k]) && !isset($dumped[$k])) $can_dumped = false;
 					}
 					if ($can_dumped) {
 						if(sxd_check($n, $object['VI'], $filter['VI'])){
@@ -1051,7 +1108,7 @@ class Sypex_Dumper {
 		$this->saveJob($this->job['job'], $this->job);
 		$fcache = implode('|', array('#SXD20', V_SXD, V_MYSQL, V_PHP, date('Y.m.d H:i:s'), $this->job['db'], $this->job['charset'], $tabs, $rows, sxd_esc($this->job['comment'], false))) . "\n";
 		foreach($header AS $t => $o){
-			if (!empty($o)) $fcache .= "#{$t} " . implode('|', $o) . "\n";	
+			if (!empty($o)) $fcache .= "#{$t} " . implode('|', $o) . "\n";
 		}
 		$this->fh_rtl = fopen($this->job['file_rtl'], 'wb');
 		$this->fh_log = fopen($this->job['file_log'], 'wb');
@@ -1071,7 +1128,7 @@ class Sypex_Dumper {
 		$types = array('VI' => 'View', 'PR' => 'Procedure', 'FU' => 'Function', 'TR' => 'Trigger', 'EV' => 'Event');
 		$fcache = '';
 		$writes = 0;
-		
+
 		if(V_MYSQL > 40101) $this->mysqli->query("SET SESSION character_set_results = '" . ($this->job['charset'] ? $this->job['charset'] : 'binary') ."'") or sxd_my_error();
 		$time_old = time();
 		$exit_time = $time_old + $this->CFG['time_web'] - 1;
@@ -1079,7 +1136,7 @@ class Sypex_Dumper {
 		foreach($this->job['todo'] AS $t => $o){
 			if (empty($this->rtl[4])) $this->rtl[4] = $t;
 			elseif ($this->rtl[4] != $t) continue;
-			foreach($o AS $n){ 
+			foreach($o AS $n){
 				if (empty($this->rtl[5])) {
 					$this->rtl[5] = $n[1];
 					$this->rtl[7] = 0;
@@ -1089,7 +1146,7 @@ class Sypex_Dumper {
 				// Делаем бэкап
 				switch($n[0]){
 					case 'TC':
-					case 'TD': 				
+					case 'TD':
 					case 'TA':
 						$from = '';
 						if ($n[0] == 'TC' || $this->rtl[7] == 0){
@@ -1098,7 +1155,7 @@ class Sypex_Dumper {
 							$item = $r->fetch_assoc();
 						    $fcache .= "#\tTC`{$n[1]}`{$n[2]}\t;\n{$item['Create Table']}\t;\n";
 						    $this->addLog(sprintf($this->LNG['backup_TC'], $n[1]));
-			            	$this->rtl[7] = 0; 
+			            	$this->rtl[7] = 0;
 						    if($n[0] == 'TC' || !$n[4]) break;
 						    // Бэкапим данные таблицы
 							$fcache .= "#\tTD`{$n[1]}`{$n[2]}\t;\nINSERT INTO `{$n[1]}` VALUES \n";
@@ -1113,7 +1170,7 @@ class Sypex_Dumper {
 			            $fields = 0;
 			            while($col = $r->fetch_array()) {
 			            	// TODO: проверить типы SET, ENUM и BIT
-            				$notNum[$fields] = preg_match("/^(tinyint|smallint|mediumint|bigint|int|float|double|real|decimal|numeric|year)/", $col['Type']) ? 0 : 1; 
+            				$notNum[$fields] = preg_match("/^(tinyint|smallint|mediumint|bigint|int|float|double|real|decimal|numeric|year)/", $col['Type']) ? 0 : 1;
             				$fields++;
 			            }
 			            $time_old = time();
@@ -1129,7 +1186,7 @@ class Sypex_Dumper {
 										$this->rtl[9] = !empty($type) ? $type : 2;
 										$this->write($fcache);
 										if($type == 1) {
-											
+
 										}
 										unset($this->rtl);
 										exit;
@@ -1141,16 +1198,16 @@ class Sypex_Dumper {
 										unset($this->rtl);
 										exit;
 									}
-									clearstatcache(); 
+									clearstatcache();
 								}
-								$this->write($fcache); 
+								$this->write($fcache);
 							}
 							for($k = 0; $k < $fields; $k++){
 								if(!isset($row[$k])) {$row[$k] = 'NULL';}
 								elseif($notNum[$k]) {$row[$k] =  '\'' . $this->mysqli->real_escape_string($row[$k]) . '\'';} // TODO: Потестить скорость эскэйпинга строк
 							}
 							$fcache .= '(' . implode(',', $row) . "),\n";
-							$this->rtl[7]++;  
+							$this->rtl[7]++;
 							$this->rtl[10]++;
 						}
 						unset($row);
@@ -1172,7 +1229,7 @@ class Sypex_Dumper {
 							$fcache .= "#\t{$n[0]}`{$n[1]}`{$n[2]}\t;\n" . preg_replace("/DEFINER=`.+?`@`.+?` /", '', ($n[0] == 'TR' ? $item['SQL Original Statement'] : $item['Create ' . $types[$n[0]]])) . "\t;\n";
 						}
 				}
-				
+
 				$this->rtl[5] = '';
 			}
 			$this->rtl[4] = '';
@@ -1186,7 +1243,7 @@ class Sypex_Dumper {
 		fclose($this->fh_tmp);
 		rename($this->job['file_tmp'], $this->job['file_name']);
 		$this->addLog(sprintf($this->LNG['backup_end'], $this->job['db']));
-		
+
 		if (!empty($this->job['del_time']) || !empty($this->job['del_count'])) {
             $this->addLog($this->LNG['autodelete']);
             $deldate = '';
@@ -1197,8 +1254,8 @@ class Sypex_Dumper {
             if ($dh = opendir($this->CFG['backup_path'])) {
                 $files = array();
                 $name = isset($this->job['title']) ? $this->job['job'] : $this->job['db'];
-                while (false !== ($file = readdir($dh))) { 
-                    if (preg_match("/^{$name}_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\.sql/", $file, $m)) { 
+                while (false !== ($file = readdir($dh))) {
+                    if (preg_match("/^{$name}_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\.sql/", $file, $m)) {
                         if ($deldate && $m[1] < $deldate) {
                             if(unlink($this->CFG['backup_path'] . $file)) $this->addLog(sprintf($this->LNG['del_by_date'], $file));
                             else  $this->addLog(sprintf($this->LNG['del_fail'], $file));
@@ -1213,7 +1270,7 @@ class Sypex_Dumper {
                     ksort($files);
                     $file_to_delete = count($files) - $this->job['del_count'];
                     foreach ($files AS $file){
-                        if ($file_to_delete-- > 0){ 
+                        if ($file_to_delete-- > 0){
                         	if(unlink($this->CFG['backup_path'] . $file)) $this->addLog(sprintf($this->LNG['del_by_count'], $file));
                             else  $this->addLog(sprintf($this->LNG['del_fail'], $file));
                             $deleted = true;
@@ -1232,7 +1289,7 @@ class Sypex_Dumper {
 		if($this->rtl[6] != $collation) {
 			$this->mysqli->query('SET NAMES \'' . preg_replace('/^(\w+?)_/', '\\1\' COLLATE \'\\1_', $collation) . '\'') or sxd_my_error();
 			/*if(!$this->rtl[7])*/ $this->addLog(sprintf($this->LNG['set_names'], $collation));
-			$this->rtl[6] = $collation;	
+			$this->rtl[6] = $collation;
 		}
 	}
 
@@ -1250,7 +1307,7 @@ class Sypex_Dumper {
 
 	function getDBList(){
 		$dbs = $items = array();
-        if (!V_MYSQL) return $dbs; 
+        if (!V_MYSQL) return $dbs;
         $qq = (V_MYSQL < 50000) ? '' : '\'';
 		if ($this->CFG['my_db']) {
 			$tmp = explode(',', $this->CFG['my_db']);
@@ -1266,7 +1323,7 @@ class Sypex_Dumper {
     			if($item[0] == 'information_schema' || $item[0] == 'mysql' || $item[0] == 'performance_schema') continue;
     			$items[] = $qq . sxd_esc($item[0], false) . $qq;
     			$dbs[$item[0]] = "{$item[0]} (0)";
-    		}	
+    		}
 		}
 		if(V_MYSQL < 50000){
 			foreach($items AS $item){
@@ -1290,13 +1347,13 @@ class Sypex_Dumper {
 
 	function getCharsetList(){
 		$tmp = array(0 => '- auto -');
-		if (!V_MYSQL) return $tmp; 
+		if (!V_MYSQL) return $tmp;
 		if(V_MYSQL > 40101) {
 			$def_charsets = '';
 			if(!empty($this->CFG['charsets'])){
 				$def_charsets = preg_match_all("/([\w*?]+)\s*/", $this->CFG['charsets'], $m, PREG_PATTERN_ORDER) ? '/^(' . str_replace(array('?','*'), array('.','\w+?'), implode('|', $m[1])) . ')$/i' : '';
 			}
-    		$r = $this->mysqli->query("SHOW CHARACTER SET") or sxd_my_error(); 
+    		$r = $this->mysqli->query("SHOW CHARACTER SET") or sxd_my_error();
     		if ($r) {
     			while($item = $r->fetch_assoc()){
     	  			if (empty($def_charsets) || preg_match($def_charsets, $item['Charset'])) $tmp[$item['Charset']] = "{$item['Charset']}"; // ({$item['Description']})
@@ -1307,17 +1364,17 @@ class Sypex_Dumper {
 	}
 
 	function getCollationList(){
-		$tmp = array(); 
-		if (!V_MYSQL) return $tmp; 
+		$tmp = array();
+		if (!V_MYSQL) return $tmp;
 		if(V_MYSQL > 40101) {
 			$def_charsets = '';
 			if(!empty($this->CFG['charsets'])){
 				$def_charsets = preg_match_all("/([\w*?]+)\s*/", $this->CFG['charsets'], $m, PREG_PATTERN_ORDER) ? '/^(' . str_replace(array('?','*'), array('.','\w+?'), implode('|', $m[1])) . ')$/i' : '';
 			}
-    		$r = $this->mysqli->query("SHOW COLLATION") or sxd_my_error(); 
+    		$r = $this->mysqli->query("SHOW COLLATION") or sxd_my_error();
     		if ($r) {
     			while($item = $r->fetch_assoc()){
-    	  			if (empty($def_charsets) || preg_match($def_charsets, $item['Charset'])) $tmp[$item['Charset']][$item['Collation']] = $item['Default'] == 'Yes' ? 1 : 0; 
+    	  			if (empty($def_charsets) || preg_match($def_charsets, $item['Charset'])) $tmp[$item['Charset']][$item['Collation']] = $item['Default'] == 'Yes' ? 1 : 0;
     			}
 			}
 		}
@@ -1337,12 +1394,12 @@ class Sypex_Dumper {
 				}
 				else{
 					$objects['TA'][] = array($item['Name'], $item['Rows'], $item['Data_length']);
-				} 
+				}
 			}
-			
+
 			if (V_MYSQL > 50014 && $tree != 'services') {
 				$shows = array(
-					"PROCEDURE STATUS WHERE db='{$db_name}'", 
+					"PROCEDURE STATUS WHERE db='{$db_name}'",
 					"FUNCTION STATUS WHERE db='{$db_name}'",
 					'TRIGGERS'
 				);
@@ -1354,7 +1411,7 @@ class Sypex_Dumper {
 						$col_name = $shows[$i] == 'TRIGGERS' ? 'Trigger' : 'Name';
 						$type = substr($shows[$i], 0, 2);
 						while($item = $r->fetch_assoc()){
-							$objects[$type][] = $item[$col_name];	
+							$objects[$type][] = $item[$col_name];
 						}
 					}
 				}
@@ -1397,10 +1454,10 @@ class Sypex_Dumper {
 		$pid = $row = 1;
 		$info = array(
 			'TA' => array($this->LNG['obj_tables'], 1),
-			'VI' => array($this->LNG['obj_views'], 3), 
-			'PR' => array($this->LNG['obj_procs'], 5), 
-			'FU' => array($this->LNG['obj_funcs'], 7), 
-			'TR' => array($this->LNG['obj_trigs'], 9), 
+			'VI' => array($this->LNG['obj_views'], 3),
+			'PR' => array($this->LNG['obj_procs'], 5),
+			'FU' => array($this->LNG['obj_funcs'], 7),
+			'TR' => array($this->LNG['obj_trigs'], 9),
 			'EV' => array($this->LNG['obj_events'], 11)
 		);
 		// Находим таблицы с префиксами
@@ -1424,8 +1481,8 @@ class Sypex_Dumper {
 				foreach($o['*'] AS $value){
 					if(is_string($value)){
 						if(count($o[$value]) > 1)	{
-							$obj .= "[{$row},1,'{$value}*',1,1,{$open_childs}],";	
-							$pid = $row++; 
+							$obj .= "[{$row},1,'{$value}*',1,1,{$open_childs}],";
+							$pid = $row++;
 							for($i = 0, $l = count($o[$value]); $i < $l; $i++){
 								$checked = ($o[$value][$i][1] == '' && $o[$value][$i][2] == '') ? 2 : 1;
 								$obj .= "[{$row},{$pid}," . sxd_esc($o[$value][$i][0]) . ",2,{$checked},{$o[$value][$i][2]}],";
@@ -1433,14 +1490,14 @@ class Sypex_Dumper {
 							}
 						}
 						else {
-							$value = $o[$value][0];	
+							$value = $o[$value][0];
 						}
 					}
 					//$pid = 1;
 					if (is_array($value)){
 						$checked = ($value[1] == '' && $value[2] == '') ? 2 : 1;
 						$obj .= "[{$row},1,'{$value[0]}',2,{$checked},{$value[2]}],";
-						$row++;	
+						$row++;
 					}
 				}
 			}
@@ -1451,13 +1508,13 @@ class Sypex_Dumper {
 				for($i = 0, $l = count($o); $i < $l; $i++){
 					$o[$i] = sxd_esc($o[$i], false);
 					$obj .= "[{$row},{$pid},'{$o[$i]}',{$info[$type][1]},1,0],";
-					$row++;	
+					$row++;
 				}
-			} 
+			}
 		}
 		$add = '';
 		if($tree == 'restore') $add = "z('autoinc').disabled = z('restore_type').disabled = " . ($obj ? 'false' : 'true') . ";";
-		return ($obj ? 'sxd.tree.' . $tree . '.drawTree([' . substr_replace($obj, ']',  -1) . ");" : "sxd.tree.{$tree}.error(sxd.lng('err_sxd2'));") . $add;	
+		return ($obj ? 'sxd.tree.' . $tree . '.drawTree([' . substr_replace($obj, ']',  -1) . ");" : "sxd.tree.{$tree}.error(sxd.lng('err_sxd2'));") . $add;
 	}
 
 	function getFileList(){
@@ -1490,16 +1547,16 @@ class Sypex_Dumper {
             closedir($handle);
         }
         if(count($sj['sj_backup']) > 0){
-        	ksort($sj['sj_backup']);	
+        	ksort($sj['sj_backup']);
 		}
         else {
-        	$sj['sj_backup'] = array(0 => '<b>No Saved Jobs</b><br>' . $this->LNG['no_saved']);	
+        	$sj['sj_backup'] = array(0 => '<b>No Saved Jobs</b><br>' . $this->LNG['no_saved']);
 		}
 		if(count($sj['sj_restore']) > 0){
-        	ksort($sj['sj_restore']);	
+        	ksort($sj['sj_restore']);
 		}
         else {
-        	$sj['sj_restore'] = array(0 => '<b>No Saved Jobs</b><br>' . $this->LNG['no_saved']);	
+        	$sj['sj_restore'] = array(0 => '<b>No Saved Jobs</b><br>' . $this->LNG['no_saved']);
 		}
 		return "sxd.clearOpt('sj_backup');sxd.clearOpt('sj_restore');sxd.addOpt(" . sxd_php2json($sj) . ");";
 	}
@@ -1514,11 +1571,11 @@ class Sypex_Dumper {
                     $temp = fgets($fp);
                     if(preg_match('/^(#SXD20\|.+?)\n/s', $temp, $m)){
                     	$h = explode('|', $m[1]);
-                    	$files[] = array($h[5], substr($h[4], 0, -3), $ext, $h[7], number_format($h[8], 0, '', ' '), filesize($this->CFG['backup_path'] . $file), $h[9], $file);	
+                    	$files[] = array($h[5], substr($h[4], 0, -3), $ext, $h[7], number_format($h[8], 0, '', ' '), filesize($this->CFG['backup_path'] . $file), $h[9], $file);
 					}
 					elseif(preg_match('/^(#SKD101\|.+?)\n/s', $temp, $m)){
                     	$h = explode('|', $m[1]);
-                    	$files[] = array($h[1], substr($h[3], 0, -3), $ext, $h[2], number_format($h[4], 0, '', ' '), filesize($this->CFG['backup_path'] . $file), 'SXD 1.0.x', $file);	
+                    	$files[] = array($h[1], substr($h[3], 0, -3), $ext, $h[2], number_format($h[4], 0, '', ' '), filesize($this->CFG['backup_path'] . $file), 'SXD 1.0.x', $file);
 					}
 					else {
 						$files[] = array($file, '-', $ext, '-', '-', filesize($this->CFG['backup_path'] . $file), '', $file);
@@ -1533,9 +1590,11 @@ class Sypex_Dumper {
         usort($files, 's');
 		return 'sxd.files.clear();sxd.files.add(' . sxd_php2json($files) . ');';
 	}
+
 	function saveJob($job, $config){
 		$this->saveToFile($this->CFG['backup_path'] . $job . '.job.php', "<?php\n\$job = " . var_export($config, true) . ";\n" . "?>");
 	}
+
 	function openFile($name, $mode){
 		if($mode == 'r') {
 			if(preg_match('/\.(sql|sql\.bz2|sql\.gz)$/i', $name, $m)) $this->job['file_ext'] = strtolower($m[1]);
@@ -1544,7 +1603,7 @@ class Sypex_Dumper {
 			switch($this->job['zip']) {
 				case 0 : $this->job['file_ext'] = 'sql'; break;
 				case 10: $this->job['file_ext'] = 'sql.bz2'; break;
-				default: $this->job['file_ext'] = 'sql.gz'; break; 
+				default: $this->job['file_ext'] = 'sql.gz'; break;
 			}
 		}
 		switch ($this->job['file_ext']){
@@ -1562,39 +1621,83 @@ class Sypex_Dumper {
 	}
 }
 
+function &sxd_sql_state(){
+	static $state = array('l' => '', 'scan' => 0);
+	return $state;
+}
+
 function sxd_read_sql($f, &$seek, $ei, $delimiter = "\t;", $eol = "\n"){
-	static $l = '';
-	static $r = 0;
-	$fs = ftell($f);
-	$delim_len = strlen($delimiter . $eol);
-	while($r || $s = fread($f, 61440)){
-		if(!$r) $l .= $s;
-		$pos = strpos($l, $delimiter . $eol);
+	$state = &sxd_sql_state();
+	$needle = $delimiter . $eol;
+	$delim_len = strlen($needle);
+	$eol_len = strlen($eol);
+	while(true){
+		// Ищем разделитель только в новой части буфера: при больших INSERT
+		// (десятки/сотни МБ) повторный strpos с начала был O(n^2).
+		$pos = strpos($state['l'], $needle, $state['scan']);
 		if ($pos !== false) {
-			// Есть окончание запроса
-			$q = substr($l, 0, $pos);
-			$l = substr($l, $pos+$delim_len);
-			$r = 1;
-			$seek = strlen($l);
+			$q = substr($state['l'], 0, $pos);
+			$state['l'] = substr($state['l'], $pos + $delim_len);
+			$state['scan'] = 0;
+			$seek = strlen($state['l']);
 			return $q;
 		}
 		if($ei) {
-			$pos = strrpos($l, $eol);
-			if($pos > 0 && $l[$pos-1] === ',') {
-				// Окончание не найдено
-				$q = substr($l, 0, $pos-1);
-				$l = substr($l, $pos+ strlen($eol));
-				$seek = strlen($l);
-				$r = 0;
+			$pos = strrpos($state['l'], $eol);
+			if($pos > 0 && $state['l'][$pos-1] === ',') {
+				$q = substr($state['l'], 0, $pos-1);
+				$state['l'] = substr($state['l'], $pos + $eol_len);
+				$state['scan'] = 0;
+				$seek = strlen($state['l']);
 				return $q;
 			}
 		}
-		$r = 0;	
+		$s = fread($f, 61440);
+		if ($s === false || $s === '') {
+			break;
+		}
+		$state['scan'] = max(0, strlen($state['l']) - $delim_len + 1);
+		$state['l'] .= $s;
 	}
-	if (!empty($l)) {
-		return $l;
+	if ($state['l'] !== '') {
+		$q = $state['l'];
+		$state['l'] = '';
+		$state['scan'] = 0;
+		$seek = 0;
+		return $q;
 	}
 	return false;
+}
+
+/**
+ * Пропускает содержимое невыбранного объекта (таблицы/вью/процедуры) без
+ * буферизации огромных INSERT, пока не найдёт следующий маркер "#\t...".
+ * Возвращает следующий маркер уже как обычный запрос sxd_read_sql().
+ */
+function sxd_skip_sql_object($f, &$seek, $delimiter = "\t;", $eol = "\n"){
+	$state = &sxd_sql_state();
+	while(true){
+		$l = $state['l'];
+		if (preg_match('/^#\t(?:TC|TD|VI|PR|FU|TR|EV)`/', $l)) {
+			return sxd_read_sql($f, $seek, false, $delimiter, $eol);
+		}
+		if (preg_match('/\r?\n#\t(?:TC|TD|VI|PR|FU|TR|EV)`/', $l, $m, PREG_OFFSET_CAPTURE)) {
+			$hashPos = $m[0][1] + strpos($m[0][0], "#\t");
+			$state['l'] = substr($l, $hashPos);
+			$state['scan'] = 0;
+			$seek = strlen($state['l']);
+			return sxd_read_sql($f, $seek, false, $delimiter, $eol);
+		}
+		// Оставляем только хвост, в котором может начаться следующий маркер.
+		$state['l'] = strlen($l) > 3 ? substr($l, -3) : $l;
+		$state['scan'] = 0;
+		$seek = strlen($state['l']);
+		$s = fread($f, 61440);
+		if ($s === false || $s === '') {
+			return false;
+		}
+		$state['l'] .= $s;
+	}
 }
 
 function sxd_check($n, $obj, $filt){
@@ -1606,7 +1709,7 @@ function sxd_php2json($obj){
 	$is_obj = isset($obj[0]) && isset($obj[count($obj) - 1]) ? false : true;
 	$str = $is_obj ? '{' : '[';
     foreach ($obj AS $key  => $value) {
-    	$str .= $is_obj ? "'" . addcslashes($key, "\n\r\t'\\/") . "'" . ':' : ''; 
+    	$str .= $is_obj ? "'" . addcslashes($key, "\n\r\t'\\/") . "'" . ':' : '';
         if     (is_array($value))   $str .= sxd_php2json($value);
         elseif (is_null($value))    $str .= 'null';
         elseif (is_bool($value))    $str .= $value ? 'true' : 'false';
@@ -1635,7 +1738,7 @@ function sxd_error_handler($errno, $errmsg, $filename, $linenum){
 	$errname = isset($errortype[$errno]) ? $errortype[$errno] : 'Error';
 	$str = sxd_esc("{$errname}: {$errmsg} ({$filename}:{$linenum})", false);
 	if(SXD_DEBUG) error_log("[index.php]\n{$str}\n", 3, "backup/error.log");
-	
+
     $has_log = is_resource($SXD->fh_log) || is_resource($SXD->fh_rtl);
     if($errno == 8 || $errno == 1024) {
     	if (!$has_log) echo isset($_POST['ajax']) ? "alert('" . ($str) . "');" : $str;
@@ -1656,7 +1759,7 @@ function sxd_error_handler($errno, $errmsg, $filename, $linenum){
     		if (is_resource($SXD->fh_log)) fwrite($SXD->fh_log, date('Y.m.d H:i:s') . "\t4\t{$str}\n");
     		unset($SXD->rtl);
 		}
-		
+
     	die;
 	}
 }
@@ -1702,7 +1805,7 @@ return <<<HTML
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <title>{$SXD->name}</title>
 <link rel="stylesheet" type="text/css" href="load.php?sxd.v209.css">
-<script type="text/javascript" src="load.php?sxd.v209.js"></script>
+<script type="text/javascript" src="load.php?sxd.v210.js"></script>
 <script type="text/javascript" src="load.php?{$SXD->LNG['name']}.lng.js"></script>
 <link rel="shortcut icon" href="load.php?favicon.v209.ico">
 </head>

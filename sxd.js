@@ -3,9 +3,9 @@ function z(el) {
 }
 var sxd = {
     version: {
-        num: 20007,
+        num: 20011,
         type: 'lite',
-        full: ''
+        full: 'php7.1/8.2'
     },
     init: function() {
         var icons = {
@@ -89,7 +89,8 @@ var sxd = {
         name: 'abcdefgh',
         stop: 0,
         log_seek: 0,
-        type: ''
+        type: '',
+        miss: 0
     },
     menu: {
         el: null,
@@ -218,8 +219,18 @@ var sxd = {
                 job: sxd.job.name,
                 act: 'info',
                 lseek: sxd.job.log_seek
-            }, 1, function() {
-                sxd.informer();
+            }, 1, function(response) {
+                if (response && response.replace(/\s+/g, '') !== '') {
+                    sxd.job.miss = 0;
+                    sxd.informer();
+                } else if ((sxd.job.miss = (sxd.job.miss || 0) + 1) >= 20) {
+                    // Job file may be briefly absent while the restore starts;
+                    // stop polling only after ~5s without a response.
+                    sxd.job.miss = 0;
+                    sxd.hideLoading();
+                } else {
+                    sxd.informer();
+                }
             });
         }, 250);
     },
@@ -315,6 +326,7 @@ var sxd = {
         this.log.clear();
         this.timer.set(0);
         this.job.log_seek = 0;
+        this.job.miss = 0;
         this.progress.current.set(0);
         this.progress.total.set(0);
     },
@@ -468,7 +480,7 @@ var sxd = {
                     } else {
                         alert(statusText);
                     }
-                    if (onload) onload();
+                    if (onload) onload(response);
                 } finally {
                     // Always hide the spinner, even if the response handler fails.
                     if (!nothide) t.hideLoading();
@@ -825,10 +837,7 @@ function zTreeObject() {
             sxd.css.swap(o.el, ['close', 'open'], o.open);
         },
         clickBranch: function(id) {
-            if (sxd.version.type == 'lite' && this.name == 'restore_tree') {
-                alert(sxd.lng('pro'));
-                return false;
-            }
+            // Partial restore (table/view selection) is supported by this build.
             var o = this.index[id];
             if (o.checked == 3) {
                 return false;
